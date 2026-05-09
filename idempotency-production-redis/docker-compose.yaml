@@ -1,0 +1,32 @@
+# docker-compose.yaml — idempotency-production-redis
+#
+# Starts a local Redis instance for running the app with the "redis" profile.
+#
+# Usage:
+#   docker compose up -d                          # start Redis in the background
+#   docker compose down                           # stop and remove containers
+#   docker compose down -v                        # also wipe the Redis data volume
+#
+# Connect to Redis CLI for inspection:
+#   docker compose exec redis redis-cli
+#   > KEYS order:idempotency:*
+#   > GET  order:idempotency:<tenantId>:<key>:http
+
+services:
+  redis:
+    image: redis:7-alpine
+    container_name: idempotency-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    command: redis-server --save 60 1 --loglevel warning
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  redis-data:
+
